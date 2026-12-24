@@ -8,7 +8,7 @@ import requests
 
 logger = logging.getLogger(__name__)
 
-API_BASE = "http://www.acinfinityserver.com"
+API_BASE = "https://www.acinfinityserver.com"
 LOGIN_ENDPOINT = f"{API_BASE}/api/user/appUserLogin"
 DEVICES_ENDPOINT = f"{API_BASE}/api/user/devInfoListAll"
 GET_SETTINGS_ENDPOINT = f"{API_BASE}/api/dev/getdevModeSettingList"
@@ -23,9 +23,11 @@ class ACInfinityClient:
         self.password = password
         self.token: str | None = None
         self.session = requests.Session()
-        self.session.headers.update({
-            "Content-Type": "application/x-www-form-urlencoded",
-        })
+        self.session.headers.update(
+            {
+                "Content-Type": "application/x-www-form-urlencoded",
+            }
+        )
 
     def authenticate(self) -> bool:
         """Authenticate with AC Infinity API and get token."""
@@ -44,7 +46,9 @@ class ACInfinityClient:
             data = response.json()
 
             if data.get("code") != 200:
-                logger.error("Authentication failed: %s", data.get("msg", "Unknown error"))
+                logger.error(
+                    "Authentication failed: %s", data.get("msg", "Unknown error")
+                )
                 return False
 
             self.token = data.get("data", {}).get("appId")
@@ -83,7 +87,9 @@ class ACInfinityClient:
             data = response.json()
 
             if data.get("code") != 200:
-                logger.error("Failed to get devices: %s", data.get("msg", "Unknown error"))
+                logger.error(
+                    "Failed to get devices: %s", data.get("msg", "Unknown error")
+                )
                 return []
 
             return data.get("data", [])
@@ -92,7 +98,9 @@ class ACInfinityClient:
             logger.error("Failed to fetch devices: %s", e)
             return []
 
-    def get_device_settings(self, controller_id: str, port: int) -> dict[str, Any] | None:
+    def get_device_settings(
+        self, controller_id: str, port: int
+    ) -> dict[str, Any] | None:
         """Get current settings for a device port."""
         if not self.token:
             if not self.authenticate():
@@ -141,24 +149,56 @@ class ACInfinityClient:
             logger.error("Cannot set speed: failed to get current settings")
             return False
 
-        logger.info("Current settings for port %d: atType=%s, onSpead=%s, speak=%s",
-                    port, settings.get("atType"), settings.get("onSpead"), settings.get("speak"))
+        logger.info(
+            "Current settings for port %d: atType=%s, onSpead=%s, speak=%s",
+            port,
+            settings.get("atType"),
+            settings.get("onSpead"),
+            settings.get("speak"),
+        )
 
         # Only include the device control keys that the API expects
         # Based on Home Assistant integration's DeviceControlKey class
         DEVICE_CONTROL_KEYS = [
-            "devId", "externalPort", "modeSetid", "modeType", "masterPort",
-            "surplus", "onSpead", "offSpead", "onSelfSpead", "atType",
-            "schedStartTime", "schedEndtTime",
-            "acitveTimerOn", "acitveTimerOff",
-            "activeCycleOn", "activeCycleOff",
-            "devHt", "activeHt", "devLt", "activeLt",
-            "devHh", "activeHh", "devLh", "activeLh",
-            "activeHtVpd", "activeHtVpdNums", "activeLtVpd", "activeLtVpdNums",
-            "targetTSwitch", "targetTemp", "targetTempF",
-            "targetHumiSwitch", "targetHumi",
-            "targetVpdSwitch", "targetVpd", "vpdSettingMode",
-            "settingMode", "loadType", "loadState",
+            "devId",
+            "externalPort",
+            "modeSetid",
+            "modeType",
+            "masterPort",
+            "surplus",
+            "onSpead",
+            "offSpead",
+            "onSelfSpead",
+            "atType",
+            "schedStartTime",
+            "schedEndtTime",
+            "acitveTimerOn",
+            "acitveTimerOff",
+            "activeCycleOn",
+            "activeCycleOff",
+            "devHt",
+            "activeHt",
+            "devLt",
+            "activeLt",
+            "devHh",
+            "activeHh",
+            "devLh",
+            "activeLh",
+            "activeHtVpd",
+            "activeHtVpdNums",
+            "activeLtVpd",
+            "activeLtVpdNums",
+            "targetTSwitch",
+            "targetTemp",
+            "targetTempF",
+            "targetHumiSwitch",
+            "targetHumi",
+            "targetVpdSwitch",
+            "targetVpd",
+            "vpdSettingMode",
+            "settingMode",
+            "loadType",
+            "loadState",
         ]
 
         payload = {}
@@ -211,7 +251,12 @@ class ACInfinityClient:
                 logger.error("Failed to set speed: %s", data.get("msg"))
                 return False
 
-            logger.info("Successfully set controller %s port %d speed to %d", controller_id, port, speed)
+            logger.info(
+                "Successfully set controller %s port %d speed to %d",
+                controller_id,
+                port,
+                speed,
+            )
             return True
 
         except requests.RequestException as e:
